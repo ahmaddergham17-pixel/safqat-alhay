@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 *{box-sizing:border-box;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
 :root{--gold:#e8b93d;--gold2:#ffd94d;--navy:#171233;--felt:#0e7a3d;--felt2:#0a5c2e;--wood:#6b3f1d;--cream:#fff8e7}
 body{margin:0;color:#fff;padding:8px;max-width:760px;margin-inline:auto;min-height:100vh;
