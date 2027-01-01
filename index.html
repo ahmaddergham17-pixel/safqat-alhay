@@ -6,6 +6,14 @@
 <title>صفقة الحي 🃏</title>
 <meta name="description" content="لعبة كروت عقارات مجانية: العب مع صحابك أونلاين باللينك من التلفون، 2–8 لعيبة.">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#171233">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="صفقة الحي">
 </head>
 <body>
 <header>
@@ -30,6 +38,7 @@
       <button id="btnSolo">🤖 العب لوحدك</button>
     </div>
   </div>
+    <button class="blue" id="btnInstall" hidden style="width:100%;margin-top:10px">📲 ثبّت اللعبة على تلفونك</button>
   <details><summary>إزاي تلعب؟</summary>
     <ul>
       <li>الهدف: أول واحد يجمّع <b>3 مجموعات كاملة بألوان مختلفة</b> يكسب فورًا.</li>
@@ -101,5 +110,12 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="game.js"></script>
 <script src="app.js"></script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=document.getElementById('btnInstall');if(b)b.hidden=false;});
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnInstall');if(b)b.onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;b.hidden=true;};});
+window.addEventListener('appinstalled',()=>{const b=document.getElementById('btnInstall');if(b)b.hidden=true;});
+</script>
 </body>
 </html>
