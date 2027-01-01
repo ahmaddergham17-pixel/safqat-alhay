@@ -51,7 +51,10 @@ function showLobby(){
 }
 function renderLobby(){
   $('lobbyCount').textContent=lobby.length;
-  $('lobbyList').innerHTML=lobby.map((p,i)=>'<li>'+(p.bot?'🤖 ':'🧑 ')+esc(p.name)+(i===myId&&mode!=='host'?' (انت)':'')+(i===0?' 👑':'')+'</li>').join('');
+  let html=lobby.map((p,i)=>'<li><span class="ava" style="background:'+AVA[i%AVA.length]+';width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;flex:none">'+esc((p.name||'؟').trim().charAt(0))+'</span>'
+    +esc(p.name)+(p.bot?' 🤖':'')+(i===myId&&mode!=='host'?' (انت)':'')+(i===0?' 👑':'')+'</li>').join('');
+  for(let i=lobby.length;i<8;i++)html+='<li class="empty">🪑 مكان فاضي</li>';
+  $('lobbyList').innerHTML=html;
 }
 $('btnAddBot').onclick=()=>{ if(lobby.length<8){lobby.push({name:'بوت '+(lobby.filter(p=>p.bot).length+1),bot:true,token:'bot'+Math.random()});syncLobby();} };
 $('btnRemoveBot').onclick=()=>{ const i=lobby.map(p=>p.bot).lastIndexOf(true); if(i>0){lobby.splice(i,1);syncLobby();} };
@@ -125,33 +128,88 @@ function sendIntent(msg){
   if(mode==='guest'){ if(hostConn&&hostConn.open)hostConn.send(msg); }
   else applyIntent(myId,msg);
 }
-// ---------- rendering ----------
+// ---------- rendering (approved design) ----------
+const AVA=['#2e9e5b','#e26aa5','#4d9de0','#8e5bd6','#f08c2e','#d63a2f','#1abc9c','#e8c832'];
+const ACTION_COLOR={stealSet:'#8e5bd6',no:'#7a3fd1',stealOne:'#d63a2f',swap:'#2b8a9e',debt:'#f08c2e',birthday:'#e26aa5',passGo:'#2e9e5b',house:'#3d9e4d',hotel:'#b8860b',doubleRent:'#444a52'};
+const MONEY_COLOR={1:'#8a9a5b',2:'#4d9de0',3:'#e26aa5',4:'#2e9e5b',5:'#8e5bd6',10:'#d63a2f'};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function refresh(){ view=G.publicState(state,myId); render(); }
 function cardTitle(c){
   if(c.type==='property')return G.COLORS[c.color].name;
-  if(c.type==='wild')return 'عقار حر';
+  if(c.type==='wild')return c.value===0?'عقار حر ذهبي':'عقار حر';
   if(c.type==='money')return 'فلوس';
   if(c.type==='rent')return 'إيجار';
   if(c.type==='rentWild')return 'إيجار حر';
-  return G.ACTIONS[c.action].icon+' '+c.name;
+  return c.name;
 }
-function cardColor(c){
-  if(c.type==='property')return G.COLORS[c.color].hex;
-  if(c.type==='wild')return 'linear-gradient(90deg,'+c.colors.map(x=>G.COLORS[x].hex).join(',')+')';
-  if(c.type==='money')return '#2e7d4f';
-  if(c.type==='rent')return 'linear-gradient(90deg,'+c.colors.map(x=>G.COLORS[x].hex).join(',')+')';
-  if(c.type==='rentWild')return '#7a4d9e';
-  return '#b8542e';
+function coin(c){return '<div class="coin">'+c.value+'</div>';}
+function squares(colors){return '<div class="squares">'+colors.map(x=>'<i style="background:'+G.COLORS[x].hex+'"></i>').join('')+'</div>';}
+function rentRows(color){
+  const col=G.COLORS[color];const words=['عقار واحد','عقارين','3 عقارات','4 عقارات'];
+  return '<div class="rents"><b>الإيجار</b>'+col.rents.map((r,i)=>{
+    const full=i===col.rents.length-1;
+    const dots=Array.from({length:col.size},(_,k)=>k<=i?'●':'○').join('');
+    return '<div class="'+(full?'full':'')+'">'+(full?'المجموعة كاملة':words[i])+' '+dots+' — '+r+' مليون</div>';
+  }).join('')+'</div>';
 }
-function cardDesc(c){
-  if(c.type==='property')return 'مجموعة من '+G.COLORS[c.color].size;
-  if(c.type==='wild')return c.colors.map(x=>G.COLORS[x].name).join(' / ');
-  if(c.type==='rent')return c.colors.map(x=>G.COLORS[x].name).join(' / ')+' — الكل يدفع';
-  if(c.type==='rentWild')return 'أي لون — لاعب واحد يدفع';
-  if(c.type==='action')return G.ACTIONS[c.action].desc;
-  return '';
+function cardHTML(c,cls){
+  cls=cls||'';
+  if(c.type==='property'){
+    const col=G.COLORS[c.color];
+    return '<div class="pcard '+cls+'" style="--c:'+col.hex+'">'+coin(c)
+      +'<div class="band">'+esc(c.name)+'<small>مجموعة '+col.name+'</small></div>'
+      +'<div class="scene">🏘️🌳</div>'+rentRows(c.color)+'<div class="foot">صفقة الحي</div></div>';
+  }
+  if(c.type==='wild'){
+    const gold=c.value===0;
+    return '<div class="pcard wildc '+cls+'">'+coin(c)
+      +'<div class="band">'+(gold?'عقار حر ذهبي':'عقار حر')+'<small>'+(gold?'يتحسب مع أي لون':'يتحسب مع لون من اتنين')+'</small></div>'
+      +'<div class="medal">⭐🏠</div>'+squares(gold?Object.keys(G.COLORS):c.colors)
+      +'<div class="desc">'+(gold?'حطه مع أي مجموعة وكمّلها بيه':c.colors.map(x=>G.COLORS[x].name).join(' أو '))+'</div>'
+      +'<div class="foot">صفقة الحي</div></div>';
+  }
+  if(c.type==='money'){
+    const col=MONEY_COLOR[c.value]||'#2e9e5b';
+    return '<div class="pcard moneyc '+cls+'" style="--c:'+col+'">'
+      +'<span class="corner" style="top:4px;inset-inline-start:7px">'+c.value+'</span>'
+      +'<span class="corner" style="bottom:4px;inset-inline-end:7px">'+c.value+'</span>'
+      +'<div class="note"><div class="big">'+c.value+'</div><div class="lbl">مليون 💵</div></div>'
+      +'<div class="foot">صفقة الحي</div></div>';
+  }
+  if(c.type==='rent'||c.type==='rentWild'){
+    const cols=c.type==='rent'?c.colors:Object.keys(G.COLORS);
+    return '<div class="pcard rentc '+cls+'">'+coin(c)
+      +'<div class="band" style="--c:#7a3fd1">'+(c.type==='rent'?'كارت إيجار':'إيجار حر')+'<small>'+(c.type==='rent'?'كل اللعيبة يدفعوا':'لاعب واحد يدفع')+'</small></div>'
+      +'<div class="split">'+cols.map(x=>'<i style="background:'+G.COLORS[x].hex+'"></i>').join('')+'</div>'
+      +'<div class="desc">'+(c.type==='rent'?c.colors.map(x=>G.COLORS[x].name).join(' أو '):'أي لون عندك')+'</div>'
+      +'<div class="foot">صفقة الحي</div></div>';
+  }
+  const a=G.ACTIONS[c.action],col=ACTION_COLOR[c.action]||'#b8542e';
+  return '<div class="pcard '+cls+'" style="--c:'+col+'">'+coin(c)
+    +'<div class="band">'+a.icon+' '+esc(c.name)+'</div>'
+    +'<div class="medal">'+a.icon+'</div><div class="desc">'+a.desc+'</div>'
+    +'<div class="foot">صفقة الحي</div></div>';
 }
+function backHTML(cls){return '<div class="pcard backc '+(cls||'')+'"><div class="logo">صفقة<br>الحي</div></div>';}
+function minisHTML(p){
+  const by={}; p.table.forEach(c=>{(by[c.color]=by[c.color]||[]).push(c);});
+  let html=Object.entries(by).map(([col,cards])=>{
+    const complete=cards.length>=G.COLORS[col].size;
+    return '<span class="mini'+(complete?' complete':'')+'" style="--c:'+G.COLORS[col].hex+'" title="'+G.COLORS[col].name+'">'
+      +(complete?'<span class="star">⭐</span>':'')+cards.length+'/'+G.COLORS[col].size
+      +(p.houses[col]?'🏠':'')+(p.hotels[col]?'🏨':'')+'</span>';
+  }).join('');
+  if(p.bankTotal)html+='<span class="mini bankm" title="البنك">🏦'+p.bankTotal+'</span>';
+  return html||'<span class="sub">لسه مفيش عقارات</span>';
+}
+function seatHTML(p){
+  return '<div class="seat'+(view.turn===p.id&&view.phase==='playing'?' turn':'')+'" data-seat="'+p.id+'">'
+    +'<div class="ava" style="background:'+AVA[p.id%AVA.length]+'">'+esc((p.name||'؟').trim().charAt(0))+'</div>'
+    +'<div class="plate">'+(p.bot?'🤖 ':'')+esc(p.name)+(p.connected===false?' 📴':'')+'</div>'
+    +'<div class="sub">🃏 '+p.handCount+' | 🏦 '+p.bankTotal+' | ⭐ '+p.completeSets.length+'/3</div>'
+    +'<div class="minis">'+minisHTML(p)+'</div></div>';
+}
+let winShown=false;
 function render(){
   if(!view)return;
   const me=view.players[myId];
@@ -164,34 +222,94 @@ function render(){
   }
   else banner=view.turn===myId?'▶️ دورك! فاضل لك '+view.playsLeft+' لعبة':'دور '+esc(view.players[view.turn].name)+'…';
   $('banner').innerHTML=banner+(view.pending&&view.pending.awaiting==='no'&&view.pending.responder===myId
-    ?'<div><button onclick="window._sayNo()">✋ ممنوع!</button><button onclick="window._passNo()">سيبه يعدي</button></div>':'')
+    ?'<div><button onclick="window._sayNo()">✋ ممنوع!</button><button class="red" onclick="window._passNo()">سيبه يعدي</button></div>':'')
     +(view.pending&&view.pending.awaiting==='pay'&&view.pending.responder===myId
     ?'<div><button onclick="window._payUI()">💸 ادفع دلوقتي</button></div>':'');
-  $('players').innerHTML=view.players.map(p=>{
-    const by={}; p.table.forEach(c=>{(by[c.color]=by[c.color]||[]).push(c);});
-    const sets=Object.entries(by).map(([col,cards])=>{
-      const complete=cards.length>=G.COLORS[col].size;
-      return '<span class="set'+(complete?' complete':'')+'" style="background:'+G.COLORS[col].hex+'">'+G.COLORS[col].name+' '+cards.length+'/'+G.COLORS[col].size
-        +(p.houses[col]?' 🏠':'')+(p.hotels[col]?' 🏨':'')+'</span>';
-    }).join('')||'<span class="bank">لسه مفيش عقارات</span>';
-    return '<div class="player'+(view.turn===p.id&&view.phase==='playing'?' turn':'')+(p.id===myId?' me':'')+'">'
-      +'<h4>'+(p.bot?'🤖':'🧑')+' '+esc(p.name)+(p.id===myId?' (انت)':'')+(p.connected===false?' 📴':'')
-      +' — 🃏 '+p.handCount+' | 🏦 '+p.bankTotal+' | ⭐ مجموعات كاملة: '+p.completeSets.length+'/3</h4>'
-      +'<div class="sets">'+sets+'</div></div>';
-  }).join('');
+  // seats around the table: others in turn order starting after me
+  const others=[];for(let i=1;i<view.players.length;i++)others.push(view.players[(myId+i)%view.players.length]);
+  $('seats').innerHTML=others.map(seatHTML).join('');
+  $('deckPile').innerHTML=backHTML();
+  $('deckCount').textContent=view.deckCount;
+  $('discardPile').innerHTML=view.discardTop?cardHTML(view.discardTop):backHTML();
+  $('discardLbl').textContent=view.discardTop?'آخر كارت اتلعب':'لسه مفيش كروت اتلعبت';
+  $('mySeat').className=view.turn===myId&&view.phase==='playing'?'turn':'';
+  $('mySeat').innerHTML='<div class="row"><div class="ava" style="background:'+AVA[myId%AVA.length]+'">'+esc((me.name||'؟').trim().charAt(0))+'</div>'
+    +'<div><div class="plate">أنت — '+esc(me.name)+'</div>'
+    +'<div class="sub">🏦 بنك '+me.bankTotal+' | ⭐ مجموعات كاملة '+me.completeSets.length+'/3</div></div></div>'
+    +'<div class="minis">'+minisHTML(me)+'</div>';
+  $('mySeat').onclick=()=>zoomPlayer(myId);
+  document.querySelectorAll('[data-seat]').forEach(el=>el.onclick=()=>zoomPlayer(+el.dataset.seat));
   $('log').innerHTML=view.log.slice(-8).map(esc).join('<br>');
   $('log').scrollTop=1e6;
-  $('myInfo').innerHTML='<b>إيدك</b> ('+(me.hand?me.hand.length:0)+' كارت) — دوس على كارت عشان تلعبه';
-  $('hand').innerHTML=(me.hand||[]).map(c=>
-    '<div class="card" data-id="'+c.id+'"><div class="top" style="background:'+cardColor(c)+'">'+esc(cardTitle(c))+'</div>'
-    +'<div class="nm">'+esc(c.name)+'</div><div class="ds">'+esc(cardDesc(c))+'</div>'
-    +'<div class="val">'+c.value+'</div></div>').join('');
-  document.querySelectorAll('#hand .card').forEach(el=>el.onclick=()=>cardSheet(el.dataset.id));
+  $('myInfo').textContent='إيدك ('+(me.hand?me.hand.length:0)+' كارت) — دوس على كارت عشان تلعبه';
+  const hand=me.hand||[],mid=(hand.length-1)/2;
+  $('hand').innerHTML=hand.map((c,i)=>
+    '<div data-id="'+c.id+'" style="transform:rotate('+((i-mid)*5)+'deg) translateY('+(Math.abs(i-mid)*5)+'px);z-index:'+i+'">'
+    +cardHTML(c)+'</div>').join('');
+  document.querySelectorAll('#hand > div').forEach(el=>{
+    el.querySelector('.pcard').style.width='96px';el.querySelector('.pcard').style.height='136px';
+    el.onclick=()=>{document.querySelectorAll('#hand .pcard').forEach(x=>x.classList.remove('sel'));
+      el.querySelector('.pcard').classList.add('sel');cardSheet(el.dataset.id);};
+  });
   $('btnEndTurn').disabled=!(view.phase==='playing'&&view.turn===myId&&!view.pending);
+  if(view.phase==='finished'&&!winShown){winShown=true;showWin();}
+  if(view.phase!=='finished')winShown=false;
 }
+function zoomPlayer(pid){
+  const p=view.players[pid];if(!p)return;
+  const by={};p.table.forEach(c=>{(by[c.color]=by[c.color]||[]).push(c);});
+  let html='<h3>'+(p.bot?'🤖 ':'')+esc(p.name)+(pid===myId?' (أنت)':'')+'</h3>'
+    +'<div class="zsub">⭐ '+p.completeSets.length+' مجموعة كاملة من 3 | 🏦 بنك '+p.bankTotal+' | 🃏 في إيده '+p.handCount+' كارت</div>'
+    +'<h4>🏘️ أملاكه على الترابيزة</h4>';
+  const groups=Object.entries(by);
+  if(!groups.length)html+='<p class="tag">لسه مفيش عقارات</p>';
+  html+=groups.map(([col,cards])=>{
+    const complete=cards.length>=G.COLORS[col].size;
+    return '<div class="zgroup"><h4><span style="background:'+G.COLORS[col].hex+';border-radius:6px;padding:2px 9px">'+G.COLORS[col].name+'</span> '
+      +cards.length+'/'+G.COLORS[col].size+(complete?' ⭐ كاملة':'')+(p.houses[col]?' 🏠':'')+(p.hotels[col]?' 🏨':'')
+      +' — إيجارها دلوقتي '+rentNow(p,col)+'</h4><div class="zcards">'
+      +cards.map(c=>cardHTML(c,'mini-card')).join('')+'</div></div>';
+  }).join('');
+  html+='<h4>🏦 بنكه ('+p.bankTotal+')</h4><div class="zcards">'
+    +(p.bank.length?p.bank.map(c=>cardHTML(c,'mini-card')).join(''):'<span class="tag">البنك فاضي</span>')+'</div>';
+  $('zoomBody').innerHTML=html;
+  $('zoom').hidden=false;
+}
+function rentNow(p,col){
+  const n=p.table.filter(c=>c.color===col).length;if(!n)return 0;
+  const rents=G.COLORS[col].rents;let r=rents[Math.min(n,rents.length)-1];
+  if(n>=G.COLORS[col].size){if(p.houses[col])r+=3;if(p.hotels[col])r+=4;}
+  return r;
+}
+$('zoomClose').onclick=()=>$('zoom').hidden=true;
+$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').hidden=true;};
+function showWin(){
+  const w=view.players[view.winner];
+  $('winTitle').textContent=view.winner===myId?'مبروك يا '+w.name+'! 🎉':w.name+' كسب اللعبة!';
+  $('winSub').textContent='جمّع 3 مجموعات كاملة وكسب صفقة الحي 🏆';
+  $('winSets').innerHTML=w.completeSets.map(col=>{
+    const c=w.table.find(x=>x.color===col);
+    return c?cardHTML(c,'mini-card'):'';
+  }).join('');
+  const box=$('winBox');box.querySelectorAll('.confetti').forEach(x=>x.remove());
+  const cols=['#e8b93d','#e26aa5','#4d9de0','#2e9e5b','#d63a2f','#f08c2e'];
+  for(let i=0;i<36;i++){const s=document.createElement('span');s.className='confetti';
+    s.style.insetInlineStart=(Math.random()*100)+'%';s.style.background=cols[i%cols.length];
+    s.style.animationDuration=(2.2+Math.random()*2)+'s';s.style.animationDelay=(Math.random()*1.5)+'s';box.appendChild(s);}
+  $('win').hidden=false;
+}
+$('btnAgain').onclick=()=>{ $('win').hidden=true; location.href=location.pathname; };
 window._sayNo=()=>sendIntent({t:'sayNo'});
 window._passNo=()=>sendIntent({t:'passNo'});
 window._payUI=()=>paySheet();
+// home decoration fan
+$('homeFan').innerHTML=[
+  {type:'property',color:'sky',name:'برج المنارة',value:1},
+  {type:'action',action:'birthday',name:'عيد ميلادي',value:2},
+  {type:'wild',colors:['red','yellow'],name:'عقار حر',value:2,color:'red'},
+  {type:'money',name:'5 مليون',value:5},
+  {type:'property',color:'green',name:'حديقة الليمون',value:4},
+].map(c=>cardHTML(c)).join('');
 // ---------- sheets ----------
 function sheet(title,buttons){
   $('sheetTitle').textContent=title;
