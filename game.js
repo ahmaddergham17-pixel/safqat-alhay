@@ -418,6 +418,7 @@ function publicState(st, viewerId){
   return {
     phase:st.phase, turn:st.turn, playsLeft:st.playsLeft, winner:st.winner,
     deckCount:st.deck.length, discardCount:st.discard.length, log:st.log.slice(-30),
+    discardTop:st.discard.length?st.discard[st.discard.length-1]:null,
     doubleRent:st.doubleRent,
     pending: st.pending?{kind:st.pending.kind,from:st.pending.from,targets:st.pending.targets.slice(),
       amount:st.pending.amount||null,awaiting:st.pending.awaiting,
