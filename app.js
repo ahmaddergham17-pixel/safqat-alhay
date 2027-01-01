@@ -253,7 +253,7 @@ function render(){
   });
   $('btnEndTurn').disabled=!(view.phase==='playing'&&view.turn===myId&&!view.pending);
   if(view.phase==='finished'&&!winShown){winShown=true;showWin();}
-  if(view.phase!=='finished')winShown=false;
+  if(view.phase!=='finished'){winShown=false;$('win').hidden=true;}
 }
 function zoomPlayer(pid){
   const p=view.players[pid];if(!p)return;
