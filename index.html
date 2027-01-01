@@ -14,18 +14,21 @@
 </header>
 
 <main id="home">
+  <div class="fan" id="homeFan"></div>
   <p class="tag">جمّع 3 مجموعات عقارات كاملة بألوان مختلفة واكسب! العب مع صحابك أونلاين باللينك، من 2 لـ8 لعيبة، مجانًا ومن غير حسابات.</p>
-  <label>اسمك <input id="myName" maxlength="20" placeholder="اكتب اسمك"></label>
-  <button class="big" id="btnCreate">🏠 اعمل أوضة وادعي صحابك</button>
-  <div class="joinRow">
-    <input id="joinCode" maxlength="6" placeholder="كود الأوضة" style="text-transform:uppercase">
-    <button id="btnJoin">ادخل الأوضة</button>
-  </div>
-  <div class="soloRow">
-    <label>أو العب ضد الكمبيوتر:
-      <select id="botCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
-      بوتات</label>
-    <button id="btnSolo">🤖 العب لوحدك</button>
+  <div class="panel">
+    <label>اسمك <input id="myName" maxlength="20" placeholder="اكتب اسمك"></label>
+    <button class="big" id="btnCreate">🏠 اعمل أوضة وادعي صحابك</button>
+    <div class="joinRow">
+      <input id="joinCode" maxlength="6" placeholder="كود الأوضة">
+      <button class="blue" id="btnJoin">ادخل الأوضة</button>
+    </div>
+    <div class="soloRow">
+      <label style="margin:0">أو العب ضد الكمبيوتر:
+        <select id="botCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+        بوتات</label>
+      <button id="btnSolo">🤖 العب لوحدك</button>
+    </div>
   </div>
   <details><summary>إزاي تلعب؟</summary>
     <ul>
@@ -34,39 +37,65 @@
       <li>آخر دورك إيدك ما تزيدش عن 7 كروت.</li>
       <li>الدفع من البنك أو العقارات اللي على الترابيزة بس، مش من إيدك، ومفيش باقي.</li>
       <li>كارت «ممنوع!» ✋ يلغي أي أكشن ضدك، ويتلعب على «ممنوع!» تانية.</li>
+      <li>دوس على أي لاعب حوالين الترابيزة عشان تكبّر منطقته وتشوف أملاكه وبنكه.</li>
       <li>5 لعيبة أو أقل: الدك القياسي (106 كارت). 6–8 لعيبة: دك موسّع (212 كارت) تلقائيًا.</li>
     </ul>
   </details>
 </main>
 
 <main id="lobby" hidden>
-  <h2>الأوضة <span id="roomCode"></span></h2>
-  <p id="shareHint"></p>
-  <button id="btnCopy">📋 انسخ لينك الدعوة</button>
+  <div class="panel" style="text-align:center">
+    <h2 style="margin:4px 0">كود الأوضة</h2>
+    <div id="roomCode"></div>
+    <p id="shareHint" class="tag"></p>
+    <button class="blue" id="btnCopy">📋 انسخ لينك الدعوة</button>
+  </div>
   <h3>اللعيبة (<span id="lobbyCount"></span>/8)</h3>
   <ul id="lobbyList"></ul>
   <div id="hostControls" hidden>
     <button id="btnAddBot">➕ زوّد بوت</button>
-    <button id="btnRemoveBot">➖ شيل بوت</button>
+    <button class="red" id="btnRemoveBot">➖ شيل بوت</button>
     <button class="big" id="btnStart">▶️ ابدأ اللعبة</button>
   </div>
-  <p id="waitHost" hidden>مستني صاحب الأوضة يبدأ…</p>
+  <p id="waitHost" class="tag" hidden>مستني صاحب الأوضة يبدأ…</p>
 </main>
 
 <main id="game" hidden>
   <div id="banner"></div>
-  <div id="players"></div>
+  <div id="table">
+    <div id="seats"></div>
+    <div id="center">
+      <div class="pile"><div class="deckstack" id="deckPile"></div>الدك <span id="deckCount"></span></div>
+      <div class="pile"><div id="discardPile"></div><span id="discardLbl">آخر كارت اتلعب</span></div>
+    </div>
+    <div id="hint">👆 دوس على أي لاعب عشان تكبّر منطقته</div>
+    <div id="mySeat"></div>
+  </div>
   <div id="log"></div>
-  <div id="myArea">
-    <div id="myInfo"></div>
-    <div id="hand"></div>
-    <button class="big" id="btnEndTurn">✅ انهي الدور</button>
+  <div id="myInfo"></div>
+  <div id="hand"></div>
+  <div id="turnBtns">
+    <button class="red" id="btnEndTurn">✅ أنهي دوري</button>
   </div>
 </main>
 
 <div id="sheet" hidden><div id="sheetBox">
   <h3 id="sheetTitle"></h3><div id="sheetBody"></div>
-  <button id="sheetCancel">إلغاء</button>
+  <button id="sheetCancel" class="red" style="width:100%">إلغاء</button>
+</div></div>
+
+<div id="zoom" hidden><div id="zoomBox">
+  <button id="zoomClose">✕</button>
+  <div id="zoomBody"></div>
+  <p class="tag" style="margin-bottom:0">دوس بره اللوحة أو ✕ عشان ترجع للترابيزة</p>
+</div></div>
+
+<div id="win" hidden><div id="winBox">
+  <div class="trophy">🏆</div>
+  <h2 id="winTitle"></h2>
+  <p id="winSub" class="tag"></p>
+  <div class="zcards" id="winSets" style="justify-content:center"></div>
+  <button class="big" id="btnAgain">🔄 العب تاني</button>
 </div></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
