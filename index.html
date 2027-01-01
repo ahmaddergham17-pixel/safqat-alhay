@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>صفقة الحي 🃏</title>
+<meta name="description" content="لعبة كروت عقارات مجانية: العب مع صحابك أونلاين باللينك من التلفون، 2–8 لعيبة.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🃏 صفقة الحي</h1>
+  <div id="status"></div>
+</header>
+
+<main id="home">
+  <p class="tag">جمّع 3 مجموعات عقارات كاملة بألوان مختلفة واكسب! العب مع صحابك أونلاين باللينك، من 2 لـ8 لعيبة، مجانًا ومن غير حسابات.</p>
+  <label>اسمك <input id="myName" maxlength="20" placeholder="اكتب اسمك"></label>
+  <button class="big" id="btnCreate">🏠 اعمل أوضة وادعي صحابك</button>
+  <div class="joinRow">
+    <input id="joinCode" maxlength="6" placeholder="كود الأوضة" style="text-transform:uppercase">
+    <button id="btnJoin">ادخل الأوضة</button>
+  </div>
+  <div class="soloRow">
+    <label>أو العب ضد الكمبيوتر:
+      <select id="botCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+      بوتات</label>
+    <button id="btnSolo">🤖 العب لوحدك</button>
+  </div>
+  <details><summary>إزاي تلعب؟</summary>
+    <ul>
+      <li>الهدف: أول واحد يجمّع <b>3 مجموعات كاملة بألوان مختلفة</b> يكسب فورًا.</li>
+      <li>كل دور: اسحب كارتين (5 لو إيدك فاضية)، والعب لحد <b>3 كروت</b>: عقار قدامك، أو فلوس في البنك، أو كارت أكشن.</li>
+      <li>آخر دورك إيدك ما تزيدش عن 7 كروت.</li>
+      <li>الدفع من البنك أو العقارات اللي على الترابيزة بس، مش من إيدك، ومفيش باقي.</li>
+      <li>كارت «ممنوع!» ✋ يلغي أي أكشن ضدك، ويتلعب على «ممنوع!» تانية.</li>
+      <li>5 لعيبة أو أقل: الدك القياسي (106 كارت). 6–8 لعيبة: دك موسّع (212 كارت) تلقائيًا.</li>
+    </ul>
+  </details>
+</main>
+
+<main id="lobby" hidden>
+  <h2>الأوضة <span id="roomCode"></span></h2>
+  <p id="shareHint"></p>
+  <button id="btnCopy">📋 انسخ لينك الدعوة</button>
+  <h3>اللعيبة (<span id="lobbyCount"></span>/8)</h3>
+  <ul id="lobbyList"></ul>
+  <div id="hostControls" hidden>
+    <button id="btnAddBot">➕ زوّد بوت</button>
+    <button id="btnRemoveBot">➖ شيل بوت</button>
+    <button class="big" id="btnStart">▶️ ابدأ اللعبة</button>
+  </div>
+  <p id="waitHost" hidden>مستني صاحب الأوضة يبدأ…</p>
+</main>
+
+<main id="game" hidden>
+  <div id="banner"></div>
+  <div id="players"></div>
+  <div id="log"></div>
+  <div id="myArea">
+    <div id="myInfo"></div>
+    <div id="hand"></div>
+    <button class="big" id="btnEndTurn">✅ انهي الدور</button>
+  </div>
+</main>
+
+<div id="sheet" hidden><div id="sheetBox">
+  <h3 id="sheetTitle"></h3><div id="sheetBody"></div>
+  <button id="sheetCancel">إلغاء</button>
+</div></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
